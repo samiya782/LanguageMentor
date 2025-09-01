@@ -1,4 +1,6 @@
 # 导入所需的模块和类
+import os
+
 from langchain_ollama.chat_models import ChatOllama  # 导入 ChatOllama 模型
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder  # 导入提示模板相关类
 from langchain_core.messages import HumanMessage  # 导入人类消息类
@@ -47,7 +49,7 @@ class ConversationAgent:
 
         # 初始化 ChatOllama 模型，配置模型参数
         self.chatbot = self.prompt | ChatOllama(
-            model="llama3.1:8b-instruct-q8_0",  # 使用的模型名称
+            model="llama3.1:latest",  # 使用的模型名称
             max_tokens=8192,  # 最大生成的token数
             temperature=0.8,  # 生成文本的随机性
         )

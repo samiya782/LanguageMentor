@@ -40,15 +40,13 @@ with gr.Blocks(title="LanguageMentor 英语私教") as language_mentor_app:
         gr.Markdown("## 练习英语对话 ")
         conversation_chatbot = gr.Chatbot(
             placeholder="<strong>你的英语私教 DjangoPeng</strong><br><br>想和我聊什么话题都可以，记得用英语哦！",
+            type="messages",
             height=800,
         )
 
         gr.ChatInterface(
             fn=handle_conversation, 
             chatbot=conversation_chatbot,
-            retry_btn=None,
-            undo_btn=None,
-            clear_btn="清除历史记录",
             submit_btn="发送",
         )
 
@@ -57,6 +55,7 @@ with gr.Blocks(title="LanguageMentor 英语私教") as language_mentor_app:
         scenario_dropdown = gr.Dropdown(choices=["求职面试", "酒店入住", "薪资谈判", "租房"], label="选择场景")
         scenario_chatbot = gr.Chatbot(
             placeholder="<strong>你的英语私教 DjangoPeng</strong><br><br>选择场景后开始对话吧！",
+            type="messages",
             height=800,
         )
         
@@ -65,12 +64,8 @@ with gr.Blocks(title="LanguageMentor 英语私教") as language_mentor_app:
             fn=handle_scenario,
             chatbot=scenario_chatbot,
             additional_inputs=scenario_dropdown,
-            retry_btn=None,
-            undo_btn=None,
-            clear_btn="清除历史记录",
             submit_btn="发送",
         )
 
 if __name__ == "__main__":
     language_mentor_app.launch(share=True, server_name="0.0.0.0")
-
