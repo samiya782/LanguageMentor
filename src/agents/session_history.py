@@ -4,6 +4,7 @@ from langchain_core.chat_history import (
 )
 from langchain_core.runnables.history import RunnableWithMessageHistory  # 导入带有消息历史的可运行类
 
+from utils.logger import LOG
 
 # 用于存储会话历史的字典
 store = {}

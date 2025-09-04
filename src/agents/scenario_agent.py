@@ -1,7 +1,11 @@
 import json
 import random
+import os
+from dotenv import load_dotenv
 
 from langchain_ollama.chat_models import ChatOllama  # 导入 ChatOllama 模型
+from langchain_openai.chat_models import ChatOpenAI
+from langchain_google_genai.chat_models import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder  # 导入提示模板相关类
 from langchain_core.messages import HumanMessage, AIMessage  # 导入人类消息类和AI消息类
 from langchain_core.runnables.history import RunnableWithMessageHistory  # 导入带有消息历史的可运行类
@@ -11,6 +15,7 @@ from utils.logger import LOG
 
 class ScenarioAgent:
     def __init__(self, scenario_name):
+        load_dotenv()
         self.name = scenario_name
         self.prompt_file = f"prompts/{self.name}_prompt.txt"
         self.intro_file = f"content/intro/{self.name}.json"
@@ -44,12 +49,37 @@ class ScenarioAgent:
                 MessagesPlaceholder(variable_name="messages"),  # 消息占位符
             ])
 
-            # 初始化 ChatOllama 模型，配置模型参数
-            self.chatbot = system_prompt | ChatOllama(
-                model="llama3.1:8b-instruct-q8_0",  # 使用的模型名称
-                max_tokens=8192,  # 最大生成的token数
-                temperature=0.8,  # 生成文本的随机性
-            )
+            llm_provider = os.getenv("LLM_PROVIDER", "ollama").lower()
+            
+            llm = None
+            if llm_provider == "openai":
+                api_key = os.getenv("OPENAI_API_KEY")
+                if not api_key:
+                    raise ValueError("OPENAI_API_KEY not found in .env file")
+                llm = ChatOpenAI(
+                    model="gpt-4o",
+                    max_tokens=8192,
+                    temperature=0.8,
+                    api_key=api_key
+                )
+            elif llm_provider == "google":
+                api_key = os.getenv("GOOGLE_API_KEY")
+                if not api_key:
+                    raise ValueError("GOOGLE_API_KEY not found in .env file")
+                llm = ChatGoogleGenerativeAI(
+                    model="gemini-1.5-flash-latest",
+                    max_tokens=8192,
+                    temperature=0.8,
+                    google_api_key=api_key
+                )
+            else: # default to ollama
+                llm = ChatOllama(
+                    model="llama3.1:8b-instruct-q8_0",  # 使用的模型名称
+                    max_tokens=8192,  # 最大生成的token数
+                    temperature=0.8,  # 生成文本的随机性
+                )
+
+            self.chatbot = system_prompt | llm
 
             # 将聊天机器人与消息历史记录关联起来
             self.chatbot_with_history = RunnableWithMessageHistory(self.chatbot, get_session_history)
